@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  postgresdb:
+    image: postgres:15-alpine
+    container_name: postgresdb
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: crm
+      POSTGRES_USER: maungthant
+      POSTGRES_PASSWORD: root
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    ports:
+      - "5432:5432"
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maungthant -d crm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - dashboard-network
+
+
+  dashboard-backend:
+    build: .
+    container_name: dashboard-backend
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      NODE_ENV: production
+      JWT_SECRET: 3y{ccPfh163K%d9khdeaMuQ&_@T^=DfhMq@cfxtu+Y^wLL1.W3
+      DATABASE_URL: postgresql://maungthant:root@postgresdb:5432/crm
+
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://localhost:5000', res => process.exit(res.statusCode === 200 ? 0 : 1))"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    networks:
+      - dashboard-network
+
+
+volumes:
+  pgdata:
+    name: postgres_crm_data   # 🔒 fixed name → data NEVER lost
+
+networks:
+  dashboard-network:
+    driver: bridge
