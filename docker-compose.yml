@@ -1,4 +1,3 @@
-version: "3.8"
 
 services:
   postgresdb:
@@ -11,9 +10,11 @@ services:
       POSTGRES_USER: maungthant
       POSTGRES_PASSWORD: root
       POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+      PGDATA: /var/lib/postgresql/data/pgdata
 
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
 
     ports:
       - "5432:5432"
@@ -65,7 +66,8 @@ services:
 
 volumes:
   pgdata:
-    name: postgres_crm_data   # 🔒 fixed name → data NEVER lost
+    driver: local
+    name: postgres_crm_data
 
 networks:
   dashboard-network:

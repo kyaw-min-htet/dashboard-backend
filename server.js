@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const { initDatabase } = require('./src/config/database');
 const organizationsRouter = require('./src/routes/organizations');
 const contactsRouter = require('./src/routes/contacts');
@@ -6,7 +7,26 @@ const adminUsersRouter = require('./src/routes/adminUsers');
 
 const app = express();
 
+// CORS configuration
+// app.use(cors({
+//   origin: process.env.NODE_ENV === 'production' 
+//     ? ['http://localhost:3000', 'http://localhost:5173'] 
+//     : true, // Allow all origins in development
+//   credentials: true,
+//   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+//   allowedHeaders: ['Content-Type', 'Authorization']
+// }));
+
+app.use(cors({
+  origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use('/api/organizations', organizationsRouter);
 app.use('/api/contacts', contactsRouter);
 app.use('/api/admin-users', adminUsersRouter);

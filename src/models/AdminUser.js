@@ -2,7 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/database');
 
-const JWT_SECRET = process.env.JWT_SECRET || '3y{ccPfh163K%d9khdeaMuQ&_@T^=DfhMq@cfxtu+Y^wLL1.W3';
+const JWT_SECRET = process.env.JWT_SECRET ;
 
 const removePassword = (user) => {
     const { password, ...userWithoutPassword } = user;

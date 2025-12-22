@@ -48,7 +48,9 @@ router.post('/register', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
+    console.log("hiiii")
     try {
+        console.log(req.body);
         const { email, password } = req.body;
         
         if (!email || !password) {
@@ -63,12 +65,14 @@ router.post('/login', async (req, res) => {
             return res.status(400).json({ error: 'Password is required' });
         }
 
-        const user = AdminUser.findByEmail(email.trim());
+        const user = await AdminUser.findByEmail(email.trim());
+        console.log('Found user:', user ? 'YES' : 'NO');
         if (!user) {
             return res.status(401).json({ error: 'Invalid credentials' });
         }
 
         const isValidPassword = await AdminUser.comparePassword(password, user.password);
+        console.log('Password valid:', isValidPassword ? 'YES' : 'NO');
         if (!isValidPassword) {
             return res.status(401).json({ error: 'Invalid credentials' });
         }
@@ -81,6 +85,7 @@ router.post('/login', async (req, res) => {
             token
         });
     } catch (error) {
+        console.log(error);
         res.status(500).json({ error: 'Login failed' });
     }
 });
@@ -112,22 +117,22 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     }
 });
 
-router.get('/', authenticateToken, (req, res) => {
+router.get('/', authenticateToken, async (req, res) => {
     try {
-        const users = AdminUser.findAll();
+        const users = await AdminUser.findAll();
         res.json(users);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch users' });
     }
 });
 
-router.get('/:id', authenticateToken, (req, res) => {
+router.get('/:id', authenticateToken, async (req, res) => {
     try {
         if (req.user.id !== req.params.id && !req.user.owner) {
             return res.status(403).json({ error: 'Access denied' });
         }
 
-        const user = AdminUser.findById(req.params.id);
+        const user = await AdminUser.findById(req.params.id);
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
         }
@@ -178,9 +183,9 @@ router.put('/:id', authenticateToken, async (req, res) => {
     }
 });
 
-router.delete('/:id', authenticateToken, requireOwner, (req, res) => {
+router.delete('/:id', authenticateToken, requireOwner, async (req, res) => {
     try {
-        const deleted = AdminUser.delete(req.params.id);
+        const deleted = await AdminUser.delete(req.params.id);
         if (!deleted) {
             return res.status(404).json({ error: 'User not found' });
         }

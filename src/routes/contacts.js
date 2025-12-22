@@ -3,20 +3,20 @@ const router = express.Router();
 const Contact = require('../models/Contact');
 const Organization = require('../models/Organization');
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
         const populate = req.query.populate === 'true';
-        const contacts = Contact.findAll(populate);
+        const contacts = await Contact.findAll(populate);
         res.json(contacts);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch contacts' });
     }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
     try {
         const populate = req.query.populate === 'true';
-        const contact = Contact.findById(req.params.id, populate);
+        const contact = await Contact.findById(req.params.id, populate);
         if (!contact) {
             return res.status(404).json({ error: 'Contact not found' });
         }
@@ -26,7 +26,7 @@ router.get('/:id', (req, res) => {
     }
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
     try {
         const { firstName, lastName, organizationId, email, phone, address, city, state, country, postalCode } = req.body;
         
@@ -46,11 +46,11 @@ router.post('/', (req, res) => {
             return res.status(400).json({ error: 'Email must be a non-empty string' });
         }
         
-        if (organizationId && !Organization.findById(organizationId)) {
+        if (organizationId && !await Organization.findById(organizationId)) {
             return res.status(400).json({ error: 'Invalid organization ID' });
         }
         
-        const contact = Contact.create({
+        const contact = await Contact.create({
             firstName: firstName.trim(),
             lastName: lastName.trim(),
             organizationId,
@@ -69,7 +69,7 @@ router.post('/', (req, res) => {
     }
 });
 
-router.put('/:id', (req, res) => {
+router.put('/:id', async (req, res) => {
     try {
         const { firstName, lastName, organizationId, email, phone, address, city, state, country, postalCode } = req.body;
         
@@ -93,7 +93,7 @@ router.put('/:id', (req, res) => {
             updateData.email = email.trim();
         }
         if (organizationId !== undefined) {
-            if (organizationId && !Organization.findById(organizationId)) {
+            if (organizationId && !await Organization.findById(organizationId)) {
                 return res.status(400).json({ error: 'Invalid organization ID' });
             }
             updateData.organizationId = organizationId;
@@ -105,7 +105,7 @@ router.put('/:id', (req, res) => {
         if (country !== undefined) updateData.country = country ? country.trim() : undefined;
         if (postalCode !== undefined) updateData.postalCode = postalCode ? postalCode.trim() : undefined;
         
-        const contact = Contact.update(req.params.id, updateData);
+        const contact = await Contact.update(req.params.id, updateData);
         if (!contact) {
             return res.status(404).json({ error: 'Contact not found' });
         }
@@ -115,9 +115,9 @@ router.put('/:id', (req, res) => {
     }
 });
 
-router.delete('/:id', (req, res) => {
+router.delete('/:id', async (req, res) => {
     try {
-        const deleted = Contact.delete(req.params.id);
+        const deleted = await Contact.delete(req.params.id);
         if (!deleted) {
             return res.status(404).json({ error: 'Contact not found' });
         }

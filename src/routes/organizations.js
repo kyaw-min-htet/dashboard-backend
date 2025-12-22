@@ -2,18 +2,18 @@ const express = require('express');
 const router = express.Router();
 const Organization = require('../models/Organization');
 
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     try {
-        const organizations = Organization.findAll();
+        const organizations = await Organization.findAll();
         res.json(organizations);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch organizations' });
     }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
     try {
-        const organization = Organization.findById(req.params.id);
+        const organization = await Organization.findById(req.params.id);
         if (!organization) {
             return res.status(404).json({ error: 'Organization not found' });
         }
@@ -23,7 +23,7 @@ router.get('/:id', (req, res) => {
     }
 });
 
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
     try {
         const { name, email, phone, address, city, state, country, postalCode } = req.body;
         
@@ -39,7 +39,7 @@ router.post('/', (req, res) => {
             return res.status(400).json({ error: 'Email must be a non-empty string' });
         }
         
-        const organization = Organization.create({
+        const organization = await Organization.create({
             name: name.trim(),
             email: email.trim(),
             phone: phone ? phone.trim() : undefined,
@@ -56,7 +56,7 @@ router.post('/', (req, res) => {
     }
 });
 
-router.put('/:id', (req, res) => {
+router.put('/:id', async (req, res) => {
     try {
         const { name, email, phone, address, city, state, country, postalCode } = req.body;
         
@@ -80,7 +80,7 @@ router.put('/:id', (req, res) => {
         if (country !== undefined) updateData.country = country ? country.trim() : undefined;
         if (postalCode !== undefined) updateData.postalCode = postalCode ? postalCode.trim() : undefined;
         
-        const organization = Organization.update(req.params.id, updateData);
+        const organization = await Organization.update(req.params.id, updateData);
         if (!organization) {
             return res.status(404).json({ error: 'Organization not found' });
         }
@@ -90,9 +90,9 @@ router.put('/:id', (req, res) => {
     }
 });
 
-router.delete('/:id', (req, res) => {
+router.delete('/:id', async (req, res) => {
     try {
-        const deleted = Organization.delete(req.params.id);
+        const deleted = await Organization.delete(req.params.id);
         if (!deleted) {
             return res.status(404).json({ error: 'Organization not found' });
         }
